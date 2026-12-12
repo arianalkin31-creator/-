@@ -16,20 +16,22 @@ jobs:
       - name: Config buildozer
         run: |
           buildozer init
-          sed -i 's/source.include_exts = .*/source.include_exts = py,png,jpg,kv,atlas,ttf/' buildozer.spec
-          sed -i 's/requirements = .*/requirements = python3,kivy,numpy/' buildozer.spec
-          sed -i 's/#android.permissions = .*/android.permissions = CAMERA/' buildozer.spec
-          sed -i 's/#android.api = .*/android.api = 33/' buildozer.spec
-          sed -i 's/#android.minapi = .*/android.minapi = 21/' buildozer.spec
-          sed -i 's/#android.build_tools = .*/android.build_tools = 33.0.2/' buildozer.spec
+          python3 -c '
+          p = "buildozer.spec"
+          txt = open(p, encoding="utf-8").read()
+          import re
+          txt = re.sub(r"^#?\s*source\.include_exts\s*=.*$", "source.include_exts = py,png,jpg,kv,atlas,ttf", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*requirements\s*=.*$", "requirements = python3,kivy,numpy", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*android\.permissions\s*=.*$", "android.permissions = CAMERA", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*android\.api\s*=.*$", "android.api = 34", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*android\.minapi\s*=.*$", "android.minapi = 21", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*android\.build_tools\s*=.*$", "android.build_tools = 34.0.0", txt, flags=re.M)
+          open(p, "w", encoding="utf-8").write(txt)
+          '
       - name: Build APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          if [ -d "/usr/lib/jvm/temurin-17-jdk-amd64" ]; then
-            export JAVA_HOME="/usr/lib/jvm/temurin-17-jdk-amd64"
-          elif [ -d "/usr/lib/jvm/java-17-openjdk-amd64" ]; then
-            export JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64"
-          fi
+          export JAVA_HOME="/usr/lib/jvm/temurin-17-jdk-amd64"
           yes | buildozer android debug
       - name: Save APK
         uses: actions/upload-artifact@v4
