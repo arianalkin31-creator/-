@@ -49,7 +49,7 @@ jobs:
             --sdk-dir="$ANDROIDSDK" \
             --ndk-dir="$ANDROIDNDK" \
             --android-api=34 \
-            --ndk-api=21 \
+            --ndk-api=24 \
             --build-tools-version=34.0.0 \
             --debug
           mkdir -p dist_apk
