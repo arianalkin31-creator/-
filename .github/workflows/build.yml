@@ -32,7 +32,11 @@ jobs:
           export ANDROIDSDK="$HOME/android-sdk"
           export ANDROIDNDK="$HOME/android-ndk"
           mkdir -p /tmp/app_src
-          cp main.py RealVhsFont-Regular.ttf /tmp/app_src/
+          cp main.py /tmp/app_src/
+          cp ./*.ttf /tmp/app_src/
+          if [ -f "RealVhsFontRegular-WyV0z.ttf" ]; then
+            cp RealVhsFontRegular-WyV0z.ttf /tmp/app_src/RealVhsFont-Regular.ttf
+          fi
           p4a apk \
             --private /tmp/app_src \
             --package=org.test.vhscam \
