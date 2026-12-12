@@ -23,15 +23,22 @@ jobs:
           txt = re.sub(r"^#?\s*source\.include_exts\s*=.*$", "source.include_exts = py,png,jpg,kv,atlas,ttf", txt, flags=re.M)
           txt = re.sub(r"^#?\s*requirements\s*=.*$", "requirements = python3,kivy,numpy", txt, flags=re.M)
           txt = re.sub(r"^#?\s*android\.permissions\s*=.*$", "android.permissions = CAMERA", txt, flags=re.M)
-          txt = re.sub(r"^#?\s*android\.api\s*=.*$", "android.api = 34", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*android\.api\s*=.*$", "android.api = 33", txt, flags=re.M)
           txt = re.sub(r"^#?\s*android\.minapi\s*=.*$", "android.minapi = 21", txt, flags=re.M)
-          txt = re.sub(r"^#?\s*android\.build_tools\s*=.*$", "android.build_tools = 34.0.0", txt, flags=re.M)
+          txt = re.sub(r"^#?\s*android\.build_tools\s*=.*$", "android.build_tools = 33.0.2", txt, flags=re.M)
           open(p, "w", encoding="utf-8").write(txt)
           '
+          grep -E "^(source\.include_exts|requirements|android\.permissions|android\.api|android\.minapi|android\.build_tools)" buildozer.spec || true
       - name: Build APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           export JAVA_HOME="/usr/lib/jvm/temurin-17-jdk-amd64"
+          yes | buildozer android debug || true
+          SDKMANAGER="$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" "platforms;android-33" "build-tools;33.0.2" || true
+          fi
           yes | buildozer android debug
       - name: Save APK
         uses: actions/upload-artifact@v4
